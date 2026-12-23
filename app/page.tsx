@@ -6,7 +6,7 @@ import { BacklogTab } from "@/components/BacklogTab";
 import { EvalTab } from "@/components/EvalTab";
 import { ExportTab } from "@/components/ExportTab";
 import { PrdTab } from "@/components/PrdTab";
-import { Badge, Button, cardClass, ErrorBanner, Skeleton } from "@/components/ui";
+import { Badge, Button, cardClass } from "@/components/ui";
 import { EMPTY_WORKSPACE, getStats, useWorkspace } from "@/lib/workspace";
 
 const TABS = [
@@ -26,13 +26,13 @@ function toggleTheme() {
 }
 
 export default function Home() {
-  const { ws, ready, saveFailed, update } = useWorkspace();
+  const { ws, update } = useWorkspace();
   const [tab, setTab] = useState<(typeof TABS)[number]["id"]>("prd");
   const [resetCount, setResetCount] = useState(0);
   const stats = getStats(ws.tasks, ws.evals);
 
   function reset() {
-    if (!confirm("Clear the pitch, PRD, backlog and evals from this browser?")) return;
+    if (!confirm("Clear the pitch, PRD, backlog and evals?")) return;
     update(() => EMPTY_WORKSPACE);
     setResetCount((count) => count + 1);
     setTab("prd");
@@ -48,7 +48,10 @@ export default function Home() {
   return (
     <div className="mx-auto max-w-7xl space-y-5 px-4 py-5 sm:px-6">
       <header className="flex items-center justify-between gap-3">
-        <h1 className="text-lg font-semibold sm:text-xl">PRD-to-Sprint & Eval Workspace</h1>
+        <div>
+          <h1 className="text-lg font-semibold sm:text-xl">PRD-to-Sprint & Eval Workspace</h1>
+          <p className="text-sm text-ink-soft">Your work clears when you refresh or close the page. Export it to keep a copy.</p>
+        </div>
         <div className="flex">
           <Button variant="ghost" className="px-2" aria-label="Clear workspace" title="Clear workspace" onClick={reset}>
             <RotateCcw className="size-4" aria-hidden />
@@ -93,21 +96,15 @@ export default function Home() {
         ))}
       </div>
 
-      {saveFailed && (
-        <ErrorBanner message="This browser isn't saving your work (storage is full or blocked). Export it before you leave." />
-      )}
-
       <main>
-        {!ready ? (
-          <Skeleton label="Loading your workspace…" />
-        ) : (
+        {
           // Panels stay mounted so an AI call keeps its loading state when you switch tabs.
           TABS.map(({ id }) => (
             <div key={`${id}-${resetCount}`} id={`panel-${id}`} role="tabpanel" aria-labelledby={`tab-${id}`} hidden={tab !== id}>
               {panels[id]}
             </div>
           ))
-        )}
+        }
       </main>
     </div>
   );

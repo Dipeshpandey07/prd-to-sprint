@@ -1,9 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { WorkspaceSchema, type EvalCase, type SprintTask, type Workspace } from "./schemas";
+import type { EvalCase, SprintTask, Workspace } from "./schemas";
 
-const STORAGE_KEY = "prd-to-sprint:v1";
+// Earlier versions saved work here. It is deleted on load.
+const LEGACY_STORAGE_KEY = "prd-to-sprint:v1";
 
 export const EMPTY_WORKSPACE: Workspace = {
   pitch: "",
@@ -16,35 +17,21 @@ export const EMPTY_WORKSPACE: Workspace = {
 
 export type Update = (change: (ws: Workspace) => Partial<Workspace>) => void;
 
+/** Work lives in memory only, so every page load starts empty and visitors never see earlier work. */
 export function useWorkspace() {
   const [ws, setWs] = useState<Workspace>(EMPTY_WORKSPACE);
-  const [ready, setReady] = useState(false);
-  const [saveFailed, setSaveFailed] = useState(false);
 
   useEffect(() => {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      const saved = raw ? WorkspaceSchema.safeParse(JSON.parse(raw)) : null;
-      if (saved?.success) setWs(saved.data);
+      localStorage.removeItem(LEGACY_STORAGE_KEY);
     } catch {
-      // Unreadable storage: start with an empty workspace.
+      // Storage is blocked, so there is nothing to clean up.
     }
-    setReady(true);
   }, []);
-
-  useEffect(() => {
-    if (!ready) return;
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(ws));
-      setSaveFailed(false);
-    } catch {
-      setSaveFailed(true);
-    }
-  }, [ws, ready]);
 
   const update: Update = useCallback((change) => setWs((prev) => ({ ...prev, ...change(prev) })), []);
 
-  return { ws, ready, saveFailed, update };
+  return { ws, update };
 }
 
 export async function postJson<T>(url: string, body: unknown): Promise<T> {

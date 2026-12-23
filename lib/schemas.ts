@@ -10,7 +10,7 @@ export const MAX_PITCH = 5000;
 const text = (max: number) => z.string().trim().min(1).max(max);
 const list = z.array(text(1000)).min(1).max(12);
 
-/* ---------- Stored entities ---------- */
+/* ---------- Entities ---------- */
 
 export const PrdSchema = z.object({
   title: text(300),
@@ -32,7 +32,6 @@ export const StoryPointsSchema = z.union([
   z.literal(8),
 ]);
 
-// Lenient on text so a half-edited ticket still survives a page reload.
 export const SprintTaskSchema = z.object({
   id: z.string().min(1),
   title: z.string(),
@@ -58,23 +57,14 @@ export const EvalCaseSchema = z.object({
 });
 export type EvalCase = z.infer<typeof EvalCaseSchema>;
 
-export const WorkspaceSchema = z.object({
-  pitch: z.string(),
-  prd: PrdSchema.extend({
-    title: z.string(),
-    problemStatement: z.string(),
-    targetUser: z.string(),
-    goals: z.array(z.string()),
-    inScope: z.array(z.string()),
-    outOfScope: z.array(z.string()),
-    risks: z.array(z.string()),
-  }).nullable(),
-  sprintWeeks: z.union([z.literal(1), z.literal(2)]),
-  teamSize: z.number().int().min(1).max(20),
-  tasks: z.array(SprintTaskSchema),
-  evals: z.array(EvalCaseSchema),
-});
-export type Workspace = z.infer<typeof WorkspaceSchema>;
+export type Workspace = {
+  pitch: string;
+  prd: Prd | null;
+  sprintWeeks: 1 | 2;
+  teamSize: number;
+  tasks: SprintTask[];
+  evals: EvalCase[];
+};
 
 /* ---------- API requests ---------- */
 
