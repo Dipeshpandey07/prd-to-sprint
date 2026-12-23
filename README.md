@@ -2,7 +2,7 @@
 
 Turn a rough product pitch into a structured PRD, a prioritised sprint backlog and an AI eval report, all in one browser tab.
 
-**Live demo:** _add your Vercel URL here_
+**Live demo:** https://prd-to-sprint.vercel.app
 
 ## What it does
 
