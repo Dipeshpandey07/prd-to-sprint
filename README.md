@@ -35,7 +35,7 @@ The API key is read only in `lib/gemini.ts`, which imports `server-only`, so the
 
 ## Run locally
 
-Requires Node.js 22 or later.
+Requires Node.js 22.15 or later.
 
 ```bash
 npm install
